@@ -106,9 +106,9 @@ publishing {
 
             artifact("$buildDir/outputs/aar/androidbrowserhelper-release.aar")
 
-            groupId 'com.google.androidbrowserhelper'
-            artifactId 'androidbrowserhelper'
-            version VERSION
+            groupId = 'com.github.Nev1sov.android-browser-helper-bargy'
+            artifactId = 'androidbrowserhelper'
+            version = System.getenv("VERSION") ?: VERSION
 
             // This ensures that the generated POM file contains the correct Android dependencies.
             // The section used the BinTray example as a base:
