@@ -131,3 +131,7 @@ publishing {
         }
     }
 }
+// Ensure the release AAR is built before Maven publication.
+tasks.named("publishProductionPublicationToMavenLocal") {
+    dependsOn("bundleReleaseAar")
+}
