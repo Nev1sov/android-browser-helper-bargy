@@ -19,11 +19,9 @@ plugins {
     id 'maven-publish'
 }
 
-// Before 2.6.1, the version code was unused and was kept at 1.
-// This is now being used to report metrics, and should be bumped with
-// every version bump.
-def VERSION = "2.8.0";
-def VERSION_CODE = 11;
+// Library version
+def VERSION = "2.8.0"
+def VERSION_CODE = 11
 
 android {
     namespace "com.google.androidbrowserhelper"
@@ -61,10 +59,15 @@ android {
             includeAndroidResources = true
         }
     }
+
+    // Publish the Android release component.
+    publishing {
+        singleVariant("release")
+    }
 }
 
 dependencies {
-    // Force newest versions of kotlin and coroutines to avoid duplicate classes in kotlin-stdlib
+    // Force newest versions of Kotlin and coroutines.
     implementation(platform(libs.kotlin.bom))
     implementation(platform(libs.kotlin.coroutines.bom))
 
@@ -90,48 +93,29 @@ dependencies {
     androidTestImplementation libs.junit
 }
 
-publishing {
-    publications {
-        Production(MavenPublication) {
-            pom {
-                name = 'android-browser-helper'
-                url = 'https://github.com/GoogleChrome/android-browser-helper'
-                licenses {
-                    license {
-                        name = 'The Apache License, Version 2.0'
-                        url = 'http://www.apache.org/licenses/LICENSE-2.0.txt'
-                    }
-                }
-            }
+// Publish the actual Android release component to Maven.
+afterEvaluate {
+    publishing {
+        publications {
+            Production(MavenPublication) {
+                from components.release
 
-            artifact("$buildDir/outputs/aar/androidbrowserhelper-release.aar")
+                groupId = 'com.github.Nev1sov.android-browser-helper-bargy'
+                artifactId = 'androidbrowserhelper'
+                version = System.getenv("VERSION") ?: VERSION
 
-            groupId = 'com.github.Nev1sov.android-browser-helper-bargy'
-            artifactId = 'androidbrowserhelper'
-            version = System.getenv("VERSION") ?: VERSION
+                pom {
+                    name = 'android-browser-helper'
+                    url = 'https://github.com/GoogleChrome/android-browser-helper'
 
-            // This ensures that the generated POM file contains the correct Android dependencies.
-            // The section used the BinTray example as a base:
-            // https://github.com/bintray/bintray-examples/blob/master/gradle-bintray-plugin-examples/android-gradle-3.0.0-maven-example/app/publish.gradle#L7-L31
-            pom.withXml {
-                def dependenciesNode = asNode().appendNode('dependencies')
-
-                // Iterate over the implementation dependencies (we don't want the test ones),
-                // adding a <dependency> node for each
-                configurations.implementation.allDependencies.each {
-                    // Ensure dependencies such as fileTree are not included in the pom.
-                    if (it.name != 'unspecified') {
-                        def dependencyNode = dependenciesNode.appendNode('dependency')
-                        dependencyNode.appendNode('groupId', it.group)
-                        dependencyNode.appendNode('artifactId', it.name)
-                        dependencyNode.appendNode('version', it.version)
+                    licenses {
+                        license {
+                            name = 'The Apache License, Version 2.0'
+                            url = 'https://www.apache.org/licenses/LICENSE-2.0.txt'
+                        }
                     }
                 }
             }
         }
     }
-}
-// Ensure the release AAR is built before Maven publication.
-tasks.named("publishProductionPublicationToMavenLocal") {
-    dependsOn("bundleReleaseAar")
 }
